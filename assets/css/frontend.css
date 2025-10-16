@@ -1,0 +1,403 @@
+/* Birdhouse Fancy Reviews – Frontend styles
+   Matches renderer markup & slider/filmstrip structure exactly. */
+
+/* Theme tokens */
+.bfrv {
+  --gap:14px;
+  --radius:12px;
+  --border:1px;
+  --muted:#667085;
+  --line:#e5e7eb;
+  --bg:#fff;
+  --ink:#111;
+  --star:#111;
+  --x-dur:.28s;
+  --fade-h:40px;
+}
+
+/* Base layout */
+.bfrv { display:grid; gap:var(--gap); }
+
+/* LIST (non-slider) — responsive tiling grid */
+.bfrv-list {
+  display:grid;
+  grid-template-columns: repeat(var(--bfrv-cols, 1), minmax(0, 1fr));
+  gap: var(--gap);
+}
+
+/* Defaults: mobile first = 1 column unless overridden */
+.bfrv-list { --bfrv-cols: 1; }
+
+/* Optional helpers via classes (use in shortcode `class=""`) */
+.bfrv.bfrv-cols-1  { --bfrv-cols:1 }
+.bfrv.bfrv-cols-2  { --bfrv-cols:2 }
+.bfrv.bfrv-cols-3  { --bfrv-cols:3 }
+.bfrv.bfrv-cols-4  { --bfrv-cols:4 }
+.bfrv.bfrv-cols-5  { --bfrv-cols:5 }
+.bfrv.bfrv-cols-6  { --bfrv-cols:6 }
+.bfrv.bfrv-cols-7  { --bfrv-cols:7 }
+.bfrv.bfrv-cols-8  { --bfrv-cols:8 }
+
+@media (min-width:700px){
+  .bfrv.bfrv-cols-md-1 { --bfrv-cols:1 }
+  .bfrv.bfrv-cols-md-2 { --bfrv-cols:2 }
+  .bfrv.bfrv-cols-md-3 { --bfrv-cols:3 }
+  .bfrv.bfrv-cols-md-4 { --bfrv-cols:4 }
+  .bfrv.bfrv-cols-md-5 { --bfrv-cols:5 }
+  .bfrv.bfrv-cols-md-6 { --bfrv-cols:6 }
+  .bfrv.bfrv-cols-md-7 { --bfrv-cols:7 }
+  .bfrv.bfrv-cols-md-8 { --bfrv-cols:8 }
+}
+
+@media (min-width:1024px){
+  .bfrv.bfrv-cols-lg-1 { --bfrv-cols:1 }
+  .bfrv.bfrv-cols-lg-2 { --bfrv-cols:2 }
+  .bfrv.bfrv-cols-lg-3 { --bfrv-cols:3 }
+  .bfrv.bfrv-cols-lg-4 { --bfrv-cols:4 }
+  .bfrv.bfrv-cols-lg-5 { --bfrv-cols:5 }
+  .bfrv.bfrv-cols-lg-6 { --bfrv-cols:6 }
+  .bfrv.bfrv-cols-lg-7 { --bfrv-cols:7 }
+  .bfrv.bfrv-cols-lg-8 { --bfrv-cols:8 }
+}
+
+/* Optional: minimum card width guardrail */
+.bfrv-list { --bfrv-card-min:auto; }
+.bfrv-list > .bfrv-item { min-width: var(--bfrv-card-min); }
+
+/* Card */
+.bfrv-item { border:var(--border) solid var(--line); border-radius:var(--radius); padding:14px; background:var(--bg); }
+
+.bfrv-header { display:flex; align-items:center; gap:2px; }
+.bfrv-avatar { width:32px; height:32px; border-radius:999px; object-fit:cover; }
+.bfrv-author { font-weight:600; color:var(--ink); }
+
+.bfrv-rating { font-size:14px; letter-spacing:1px; color:var(--star); margin-left:auto; }
+.bfrv-date { margin-left:8px; font-size:12px; color:var(--muted); }
+
+.bfrv-text { margin-top:8px; color:var(--ink); }
+.bfrv-response { margin-top:8px; color:var(--muted); }
+.bfrv-permalink { margin-top:8px; }
+.bfrv-permalink a { color:inherit; text-decoration:underline; }
+
+/* "See all reviews" + source attribution */
+.bfrv-attrib {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  font-size:13px;
+  color:var(--muted);
+}
+.bfrv-attrib .bfrv-sep { opacity:.5; }
+.bfrv-attrib .bfrv-morelink { text-decoration:underline; color:inherit; }
+
+/* ===== Summary bar ===== */
+.bfrv-summary {
+  display:flex; align-items:center; gap:10px;justify-content: center;
+  padding:10px 12px; border:1px solid var(--line); border-radius:var(--radius); background:var(--bg);
+}
+.bfrv-summary-num {
+    font-weight: 400;
+    color: var(--ink);
+    font-size: 1.2em;
+	font-family: var(--headerfont);
+}
+.bfrv-summary-count { color:var(--muted); font-size:13px; display: none; }
+.bfrv-summary-name { margin-left:auto; color:var(--muted); font-size:13px; }
+
+/* 5-star visual with partial fill */
+.bfrv-stars {
+  position:relative; display:inline-block;
+  width:90px; height:18px; line-height:18px; font-size:18px;
+  color:#ddd; /* base stars */
+}
+.bfrv-stars::before { content:"★★★★★"; }
+.bfrv-stars-fill {
+  position:absolute; top:0; left:0; height:100%;
+  overflow:hidden; white-space:nowrap; color:#f5b50a;
+}
+.bfrv-stars-fill::before { content:"★★★★★"; }
+
+/* ===== Slider (main track) ===== */
+
+.bfrv-slider,
+.bfrv-filmstrip { position:relative; }
+
+.bfrv-viewport { overflow:hidden; }
+.bfrv-track {
+  display:flex;
+  gap:var(--gap);
+  overflow:hidden;
+  scroll-snap-type:x mandatory;
+  -webkit-overflow-scrolling:touch;
+  scroll-behavior:auto; /* JS handles animation */
+}
+
+/* Each slide wraps one card rendered by slide_card() */
+.bfrv-slide { flex:0 0 85%; max-width:85%; scroll-snap-align:start; }
+@media (min-width:700px){ .bfrv-slide{ flex-basis:45%; max-width:45% } }
+@media (min-width:1024px){ .bfrv-slide{ flex-basis:32%; max-width:32% } }
+
+/* Prev/Next buttons */
+.bfrv-prev,
+.bfrv-next {
+  position:absolute;
+  top:50%;
+  transform:translateY(-50%);
+  border:1px solid var(--line);
+  background:#fff;
+  border-radius:999px;
+  width:36px; height:36px;
+  display:grid; place-items:center;
+  cursor:pointer;
+}
+.bfrv-prev { left:8px; }
+.bfrv-next { right:8px; }
+.bfrv-prev[disabled], .bfrv-next[disabled] { opacity:.4; cursor:default; }
+
+/* Disable snap while JS animates or teleports */
+.bfrv-track.is-jumping,
+.bfrv-track.is-animating { scroll-snap-type:none; }
+
+/* ===== Read-more toggle inside slider cards ===== */
+.bfrv-teaser {
+  position:relative;
+  overflow:hidden;
+  max-height:1000px;
+  opacity:1;
+  transition:max-height var(--x-dur) ease, opacity var(--x-dur) ease;
+}
+.bfrv-teaser::after {
+  content:"";
+  position:absolute;
+  left:0; right:0; bottom:-2px;
+  height:var(--fade-h);
+  background:linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,1));
+  pointer-events:none;
+  transition:opacity var(--x-dur) ease;
+}
+.bfrv-body {
+  overflow:hidden;
+  max-height:0;
+  opacity:0;
+  visibility:hidden;
+  margin-top:8px;
+  transition:max-height var(--x-dur) ease, opacity var(--x-dur) ease, visibility var(--x-dur) step-end;
+}
+
+/* Checked state swaps teaser/body */
+.bfrv-tchk:checked ~ .bfrv-teaser { max-height:0; opacity:0; }
+.bfrv-tchk:checked ~ .bfrv-teaser::after { opacity:0; }
+.bfrv-tchk:checked ~ .bfrv-body { max-height:2000px; opacity:1; visibility:visible; }
+
+/* Toggle button */
+.bfrv-toggle-btn{
+  display:inline-flex; align-items:center; gap:8px;
+  margin-top:10px; padding:6px 10px;
+  border:1px solid var(--line); border-radius:999px; background:#fff;
+  font-size:13px; cursor:pointer; user-select:none; touch-action:manipulation;
+}
+.bfrv-toggle-btn:after { content:"▾"; transform:rotate(0deg); transition:transform var(--x-dur) ease; }
+.bfrv-tchk:checked ~ .bfrv-toggle-btn:after { transform:rotate(180deg); }
+
+/* Accessibility / motion */
+@media (prefers-reduced-motion: reduce){
+  .bfrv-teaser,
+  .bfrv-body,
+  .bfrv-teaser::after,
+  .bfrv-toggle-btn:after { transition:none !important; }
+}
+
+/* Minor responsive tweak */
+@media (max-width: 1280px){
+  .bfrv .bfrv-header{
+    align-items:flex-start;
+    justify-content:space-between;
+    flex-direction:column;
+  }
+}
+
+/* ===================== */
+/* Filmstrip: one-at-a-time (UPDATED) */
+/* ===================== */
+
+/* Force ONE slide visible in filmstrip */
+.bfrv-filmstrip .bfrv-slide { flex:0 0 100%; max-width:100%; }
+
+/* Center the active review card and content */
+.bfrv-filmstrip .bfrv-card {
+  margin: 0 auto;
+  max-width: 960px;              /* feel free to adjust */
+  text-align: center;
+}
+
+/* Center header bits (avatar, name, rating/date) */
+.bfrv-filmstrip .bfrv-header {
+  justify-content: center;
+  flex-direction: row;
+  align-items: center;
+  text-align: center;
+	gap: 10px;
+	margin-top: 25px;
+}
+.bfrv-filmstrip .bfrv-rating,
+.bfrv-filmstrip .bfrv-date { margin-left: 0; }
+
+/* Use teaser as FULL body, bigger type, and no gradient */
+.bfrv-filmstrip .bfrv-teaser {
+    max-height: none !important;
+    opacity: 1 !important;
+    overflow: visible !important;
+    font-size: clamp(1.15rem, 2.4vw, 2.1rem);
+    line-height: 1.6;
+    font-weight: 500;
+    margin-top: 12px;
+	margin-bottom: 12px;
+    font-family: var(--headerfont);
+}
+
+/* Remove the fade overlay entirely */
+.bfrv-filmstrip .bfrv-teaser::after { display: none !important; }
+
+/* Kill read-more elements in filmstrip */
+.bfrv-filmstrip .bfrv-body,
+.bfrv-filmstrip .bfrv-toggle-wrap,
+.bfrv-filmstrip .bfrv-toggle-btn,
+.bfrv-filmstrip .bfrv-tchk { display: none !important; }
+
+/* Keep the fade-in/out for card swaps */
+.bfrv-filmstrip .bfrv-card { transition: opacity .24s ease; }
+.bfrv-filmstrip .bfrv-card.is-fade-out { opacity:0; }
+.bfrv-filmstrip .bfrv-card.is-fade-in  { opacity:0; animation: bfrvFadeIn .28s ease forwards; }
+@keyframes bfrvFadeIn { from { opacity:0 } to { opacity:1 } }
+
+/* Thumbnails */
+.bfrv-filmstrip .bfrv-viewport { margin-bottom: 6px; }
+.bfrv-thumbs {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  overflow-x:auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 6px 2px;
+  scroll-snap-type: x proximity;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  background: var(--bg);
+}
+
+/* Sizes */
+.bfrv-thumbs-sm .bfrv-thumb { width:120px; }
+.bfrv-thumbs-md .bfrv-thumb { width:160px; }
+.bfrv-thumbs-lg .bfrv-thumb { width:200px; }
+
+/* Thumb button */
+.bfrv-thumb{
+  flex:0 0 auto;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:8px 10px;
+  border:1px solid var(--line);
+  border-radius:8px;
+  background:#fff;
+  color:var(--ink);
+  cursor:pointer;
+  scroll-snap-align:start;
+  min-height:48px;
+  max-width:100%;
+  transition: border-color .2s, box-shadow .2s, background .2s;
+}
+
+.bfrv-thumb:focus-visible{
+  outline:2px solid #111;
+  outline-offset:2px;
+}
+
+.bfrv-thumb.is-active,
+.bfrv-thumb[aria-current="true"]{
+  border-color:#111;
+  box-shadow: 0 0 0 2px rgba(17,17,17,.06);
+  background:#fafafa;
+}
+
+.bfrv-thumb .bfrv-thumb-avatar{
+  width:28px; height:28px; border-radius:999px; overflow:hidden; flex:0 0 auto;
+}
+.bfrv-thumb .bfrv-thumb-avatar img{
+  width:100%; height:100%; object-fit:cover; display:block;
+}
+
+.bfrv-thumb .bfrv-thumb-meta{
+  display:grid; gap:2px; min-width:0;
+}
+.bfrv-thumb .bfrv-thumb-author{
+  font-size:12px; font-weight:600; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%;
+}
+.bfrv-thumb .bfrv-thumb-teaser{
+  font-size:11px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%;
+}
+
+/* Compact thumbs on very small screens */
+@media (max-width:480px){
+  .bfrv-thumbs { gap:6px; }
+  .bfrv-thumb { padding:6px 8px; }
+  .bfrv-thumb .bfrv-thumb-author{ font-size:11.5px; }
+  .bfrv-thumb .bfrv-thumb-teaser{ font-size:10.5px; }
+}
+
+/* ===================== */
+/* Pagination (tiles)    */
+/* ===================== */
+
+.bfrv-pagination-nav {
+  display:flex;
+  justify-content:center;
+  gap:0.5rem;
+  margin-top:1.5rem;
+  flex-wrap:wrap;
+}
+
+.bfrv-pagination-nav button {
+  appearance:none;
+  border:1px solid var(--line);
+  background:#fff;
+  color:var(--ink);
+  padding:0.45rem 0.8rem;
+  border-radius:8px;
+  cursor:pointer;
+  font-size:0.9rem;
+  line-height:1.2;
+  transition:background .2s, color .2s, border-color .2s, box-shadow .2s;
+}
+
+.bfrv-pagination-nav button:hover:not(:disabled) {
+  background:#143748;
+  color:#fff;
+  border-color:#143748;
+}
+
+.bfrv-pagination-nav button[aria-current="page"] {
+  background:#111;
+  color:#fff;
+  border-color:#111;
+  cursor:default;
+}
+
+.bfrv-pagination-nav button:disabled {
+  opacity:.45;
+  cursor:default;
+}
+
+.bfrv-pagination-nav .bfrv-page-ellipsis {
+  pointer-events:none;
+  border:none;
+  background:transparent;
+  color:var(--muted);
+  padding:0.45rem 0.4rem;
+}
+
+/* Compact spacing on very small screens */
+@media (max-width:420px){
+  .bfrv-pagination-nav { gap:0.4rem; }
+  .bfrv-pagination-nav button { padding:0.4rem 0.6rem; }
+}

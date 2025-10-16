@@ -1,0 +1,24 @@
+/* Scoped admin grid for the meta box */
+.bfrv-admin-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.bfrv-admin-grid .full{grid-column:1/-1}
+
+/* List table shortcode column UI */
+.column-bfrv_shortcode .bfrv-scwrap{display:flex;flex-direction:column;gap:6px}
+.column-bfrv_shortcode .bfrv-code{
+	display:inline-block;
+	background:#f6f7f7;
+	border:1px solid #dcdcde;
+	border-radius:4px;
+	padding:3px 6px;
+	font-family:Consolas,Monaco,monospace;
+	font-size:12px;
+	line-height:1.6;
+	max-width:100%;
+	white-space:nowrap;
+	overflow:hidden;
+	text-overflow:ellipsis;
+}
+.column-bfrv_shortcode .bfrv-copy-shortcode{width:max-content}
+.column-bfrv_shortcode .bfrv-alt{font-size:11px}
+.column-bfrv_shortcode .bfrv-alt a{text-decoration:none}
+.column-bfrv_shortcode .bfrv-alt a:hover{text-decoration:underline}
